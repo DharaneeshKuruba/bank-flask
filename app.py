@@ -4,7 +4,9 @@ import time
 
 app = Flask(__name__)
 
-# Initialize DB (with retry safety)
+print("🚀 APP FILE LOADED")
+
+# Initialize DB
 def init_db():
     while True:
         try:
@@ -67,6 +69,20 @@ def get_customers():
     return jsonify(data)
 
 
+# ✅ DELETE ROUTE
+@app.route('/delete/<int:id>', methods=['DELETE'])
+def delete_customer(id):
+    conn = get_connection()
+    cursor = conn.cursor()
+
+    cursor.execute("DELETE FROM customers WHERE id = %s", (id,))
+    conn.commit()
+    conn.close()
+
+    return jsonify({"message": "Customer deleted"})
+
+
 if __name__ == '__main__':
-    init_db()   # ✅ moved here
+    print("🔥 Flask app starting...")
+    init_db()
     app.run(host='0.0.0.0', port=5000)
